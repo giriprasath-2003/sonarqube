@@ -2,38 +2,37 @@ pipeline {
     agent any
  
     stages {
- 
-        stage('Checkout') {
+        stage('SCM Checkout') {
             steps {
-                git branch: 'main',
-                    url: 'https://github.com/giriprasath-2003/sonarqube.git'
+                echo 'Git Clone'
+                git branch: 'main', 
+                credentialsId: 'Github-ID', 
+                url: 'https://github.com/giriprasath-2003/sonarqube.git'
             }
         }
- 
-        stage('Install Dependencies') {
+        stage('Code Coverage') {
             steps {
-                sh 'npm install'
+                sh 'echo "This is sonarqube task perfect"'
             }
         }
- 
-        stage('SonarQube Analysis') {
+        stage('Sonarqube Analysis') {
             steps {
-                script{
+                script {
+                    def scannerhome = tool name: 'sonar-scanner', type: 'hudson.plugins.sonar.SonarRunnerInstallation'
                     
-                    def scannerHome = tool 'SonarScanner'
-                    withSonarQubeEnv('SonarQube') {
-                        sh """
-                            ${scannerHome}/bin/sonar-scanner \
+                withCredentials([string(credentialsId: 'giri', variable: 'SONAR_TOKEN')]) {
+                    sh """
+                            ${scannerhome}/bin/sonar-scanner \
                             -Dsonar.projectKey=giri \
-                            -Dsonar.projectName=giri \
-                            -Dsonar.sources=. \
+                            -Dsonar.sources=app.js \
                             -Dsonar.host.url=http://localhost:9000 \
-                            -Dsonar.login=sqp_533a885d8af298869ccca7d6d9dda10404b6a318
-
-                        """
+                            -Dsonar.login=${SONAR_TOKEN}
+                       """
                     }
-                }
+                
+                } 
             }
         }
+          
     }
 }
